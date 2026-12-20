@@ -28,6 +28,7 @@ function useDefaultEyebrow(): string | null {
   const { hasRole } = useAuth();
   if (hasRole('super_admin')) return 'Platform Administration';
   if (hasRole('content_manager')) return 'Simulation Content';
+  if (hasRole('platform_viewer')) return 'Platform Monitoring';
   if (hasRole('institution_admin')) return 'Institution Administration';
   return null;
 }

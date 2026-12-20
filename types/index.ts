@@ -4,6 +4,7 @@ export type UserRole =
   | 'super_admin'
   | 'institution_admin'
   | 'content_manager'
+  | 'platform_viewer'
   | 'dept_manager'
   | 'instructor'
   | 'teaching_assistant'
@@ -47,7 +48,7 @@ export interface User {
     semesterTermId: string;
     semesterTermName?: string;
   } | null;
-  /** Returned only when a super_admin creates a content_manager. */
+  /** Returned only when a super_admin creates a content_manager / platform_viewer. */
   defaultPassword?: string;
 }
 

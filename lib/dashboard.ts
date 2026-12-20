@@ -6,7 +6,7 @@
 
 import { api } from './api';
 import type {
-  DashboardEnvelope, PlatformKpis, PlatformSections,
+  DashboardEnvelope, PlatformKpis, PlatformSections, InstitutionOverviewRow, CatalogAssignmentOverview,
   InstitutionKpis, InstitutionSections, DepartmentKpis, DepartmentSections,
   TeachingKpis, TeachingSections, StudentKpis, StudentSections,
 } from '@/types';
@@ -121,5 +121,59 @@ export type ContentDashboard = DashboardEnvelope<ContentKpis, ContentSections>;
 
 export async function getContentDashboard(): Promise<ContentDashboard> {
   const res = await api.get<ContentDashboard>('/dashboard/content');
+  return res.data;
+}
+
+// ── Platform viewer — GET /dashboard/viewer ──────────────────────────────────
+
+export interface ViewerKpis {
+  totalInstitutions: number;
+  activeInstitutions: number;
+  suspendedInstitutions: number;
+  totalUsers: number;
+  activeUsers: number;
+  pendingUsers: number;
+  suspendedUsers: number;
+  newUsersLast30Days: number;
+  totalSimulations: number;
+  activeSimulations: number;
+  totalCatalogs: number;
+  webglBuildsFailed: number;
+  sessionsLast30Days: number;
+  auditEventsLast7Days: number;
+}
+
+export interface ViewerSections {
+  users: {
+    byRole: { role: string; label: string; total: number }[];
+    newLast30Days: number;
+    activeLast7Days: number;
+    activeLast30Days: number;
+  };
+  institutionOverview: InstitutionOverviewRow[];
+  simulations: ContentSections['simulations'];
+  catalogs: ContentSections['catalogs'];
+  rootCatalogs: ContentSections['rootCatalogs'];
+  simulationsNeedingAttention: ContentSections['needsAttention'];
+  catalogAssignment: CatalogAssignmentOverview;
+  usage: {
+    sessionsLast30Days: number;
+    completedLast30Days: number;
+    completionRatePct: number | null;
+    learnersLast30Days: number;
+    avgScorePct: number | null;
+    daily: { day: string; sessions: number }[];
+    topSimulations: { id: string; title: string; sessions: number; learners: number; completed: number }[];
+  };
+  audit: {
+    eventsLast7Days: number;
+    byAction: { action: string; total: number }[];
+  };
+}
+
+export type ViewerDashboard = DashboardEnvelope<ViewerKpis, ViewerSections>;
+
+export async function getViewerDashboard(): Promise<ViewerDashboard> {
+  const res = await api.get<ViewerDashboard>('/dashboard/viewer');
   return res.data;
 }

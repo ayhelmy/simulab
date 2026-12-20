@@ -262,9 +262,11 @@ function DepartmentsTab({ instId, canEdit }: { instId: string; canEdit: boolean 
       key: 'manage',
       width: 110,
       render: (_: unknown, d: Department) => (
-        <Link href={`/institutions/${instId}/departments/${d.id}`}>
-          <Button size="small" icon={<SettingOutlined />}>Manage</Button>
-        </Link>
+        canEdit ? (
+          <Link href={`/institutions/${instId}/departments/${d.id}`}>
+            <Button size="small" icon={<SettingOutlined />}>Manage</Button>
+          </Link>
+        ) : null
       ),
     },
     {
@@ -875,7 +877,8 @@ export default function InstitutionDetailPage({ params }: { params: Promise<{ id
     { key: 'departments', label: 'Departments',    children: <DepartmentsTab instId={id} canEdit={canEdit} /> },
     { key: 'terms',       label: 'Academic Terms', children: <TermsTab instId={id} canEdit={canEdit} /> },
     { key: 'domains',     label: 'Domains',        children: <DomainsTab instId={id} canEdit={canEdit} /> },
-    { key: 'settings',    label: 'Settings',       children: <SettingsTab instId={id} /> },
+    // Settings are edit-only (platform_viewer has no access to them).
+    ...(canEdit ? [{ key: 'settings', label: 'Settings', children: <SettingsTab instId={id} /> }] : []),
   ];
 
   return (

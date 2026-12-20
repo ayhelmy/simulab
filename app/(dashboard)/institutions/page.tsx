@@ -147,6 +147,9 @@ export default function InstitutionsPage() {
 
   // institution_admin has view_own but not view_all — redirect to their institution directly
   const canViewAll = hasPermission('institutions.view_all');
+  // platform_viewer has view_all but not create / manage: read-only list.
+  const canCreate  = hasPermission('institutions.create');
+  const manageLabel = hasPermission('institutions.manage_all') ? 'Manage' : 'View';
 
   useEffect(() => {
     if (!allowed || !user) return;
@@ -256,7 +259,7 @@ export default function InstitutionsPage() {
       align: 'right',
       fixed: 'right',
       render: (_, inst) => (
-        <Button size="small" icon={<SettingOutlined />} onClick={() => router.push(`/institutions/${inst.id}`)}>Manage</Button>
+        <Button size="small" icon={<SettingOutlined />} onClick={() => router.push(`/institutions/${inst.id}`)}>{manageLabel}</Button>
       ),
     },
   ];
@@ -278,7 +281,7 @@ export default function InstitutionsPage() {
       icon={<BankOutlined />}
       title="No institutions yet"
       text="Create the first institution to start assigning users, departments, and simulation catalogs."
-      actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setShowCreate(true)}>New Institution</Button>}
+      actions={canCreate && <Button type="primary" icon={<PlusOutlined />} onClick={() => setShowCreate(true)}>New Institution</Button>}
     />
   );
 
@@ -298,11 +301,11 @@ export default function InstitutionsPage() {
       <AdminHeader
         title="Institutions"
         subtitle="Manage institutions, access status, users, departments, and assigned simulation catalogs."
-        actions={
+        actions={canCreate && (
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setShowCreate(true)}>
             New Institution
           </Button>
-        }
+        )}
       />
 
       <AdminCard
@@ -400,7 +403,7 @@ export default function InstitutionsPage() {
                         {planChip(inst.subscriptionPlan)} · {inst.userCount ?? '—'} users · {inst.deptCount ?? '—'} departments
                       </div>
                       <div className={a.mobileActions}>
-                        <Button size="small" icon={<SettingOutlined />} onClick={() => router.push(`/institutions/${inst.id}`)}>Manage</Button>
+                        <Button size="small" icon={<SettingOutlined />} onClick={() => router.push(`/institutions/${inst.id}`)}>{manageLabel}</Button>
                       </div>
                     </li>
                   ))}

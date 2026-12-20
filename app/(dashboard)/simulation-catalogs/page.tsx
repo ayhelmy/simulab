@@ -730,6 +730,7 @@ function CatalogDetailPanel({
   institutions,
   canManage,
   canAssignInstitutions,
+  canViewInstitutions,
   onEditSuccess,
   onReloadDetail,
   onAddSubCatalog,
@@ -741,6 +742,7 @@ function CatalogDetailPanel({
   institutions: AssignedInstitution[];
   canManage: boolean;
   canAssignInstitutions: boolean;
+  canViewInstitutions: boolean;
   onEditSuccess: (c: SimulationCatalog) => void;
   onReloadDetail: () => void;
   onAddSubCatalog: () => void;
@@ -927,14 +929,14 @@ function CatalogDetailPanel({
         </div>
       ),
     },
-    ...(canAssignInstitutions ? [{
+    ...(canViewInstitutions ? [{
       key: 'institutions',
       label: `Assigned Institutions (${institutions.length})`,
       children: (
         <div className={a.table}>
           <Table
             dataSource={institutions}
-            columns={instCols}
+            columns={canAssignInstitutions ? instCols : instCols.filter((c) => c.key !== 'revoke')}
             rowKey="id"
             size="small"
             scroll={{ x: 620 }}
@@ -946,7 +948,7 @@ function CatalogDetailPanel({
                   icon={<BankOutlined />}
                   title="Not assigned to any institution"
                   text="Assign this catalog so an institution's instructors can add its simulations to their courses."
-                  actions={<Button icon={<BankOutlined />} onClick={() => setShowAssign(true)}>Assign to Institution</Button>}
+                  actions={canAssignInstitutions && <Button icon={<BankOutlined />} onClick={() => setShowAssign(true)}>Assign to Institution</Button>}
                 />
               ),
             }}
@@ -981,8 +983,8 @@ function CatalogDetailPanel({
 
           <div className={a.tiles} style={{ marginTop: 14 }}>
             <StatTile label="Simulations" value={catalog.items.length} tone="info" icon={<ExperimentOutlined />} />
-            {canAssignInstitutions && <StatTile label="Assigned institutions" value={institutions.length} icon={<BankOutlined />} />}
-            {canAssignInstitutions && <StatTile label="Direct assignments" value={directCount} />}
+            {canViewInstitutions && <StatTile label="Assigned institutions" value={institutions.length} icon={<BankOutlined />} />}
+            {canViewInstitutions && <StatTile label="Direct assignments" value={directCount} />}
           </div>
 
           {canManage && (
@@ -1084,6 +1086,9 @@ export default function SimulationCatalogsPage() {
   // Institution assignment is super_admin-only — content_manager can edit the
   // catalog but must not assign it to institutions.
   const canAssignInstitutions = canManage && hasRole('super_admin');
+  // platform_viewer: full tree and assignments, read-only.
+  const isViewer = hasRole('platform_viewer');
+  const canViewInstitutions = canAssignInstitutions || isViewer;
 
   // Tree state
   const [tree, setTree] = useState<SimulationCatalog[]>([]);
@@ -1107,7 +1112,7 @@ export default function SimulationCatalogsPage() {
   const loadTree = useCallback(async () => {
     setTreeLoading(true); setTreeError(null);
     try {
-      const data = canManage ? await getCatalogTree() : await getAssignedCatalogTree();
+      const data = (canManage || isViewer) ? await getCatalogTree() : await getAssignedCatalogTree();
       setTree(data);
     } catch (err: unknown) {
       const e = err as { title?: string; detail?: string };
@@ -1126,7 +1131,7 @@ export default function SimulationCatalogsPage() {
     try {
       const [cat, insts] = await Promise.all([
         getCatalog(id),
-        canAssignInstitutions ? listCatalogInstitutions(id) : Promise.resolve([]),
+        canViewInstitutions ? listCatalogInstitutions(id) : Promise.resolve([]),
       ]);
       setDetail(cat);
       setInstitutions(insts);
@@ -1136,7 +1141,7 @@ export default function SimulationCatalogsPage() {
     } finally {
       setDetailLoading(false);
     }
-  }, [canAssignInstitutions]);
+  }, [canViewInstitutions]);
 
   function handleSelect(keys: React.Key[]) {
     if (!keys.length) return;
@@ -1239,6 +1244,7 @@ export default function SimulationCatalogsPage() {
               institutions={institutions}
               canManage={canManage}
               canAssignInstitutions={canAssignInstitutions}
+              canViewInstitutions={canViewInstitutions}
               onEditSuccess={(updated) => {
                 setDetail((prev) => prev ? { ...prev, ...updated } : prev);
                 loadTree();

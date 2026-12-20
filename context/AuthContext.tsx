@@ -82,7 +82,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Fetch institution name whenever the user's own institutionId changes
   useEffect(() => {
     const id = user?.institutionId;
-    if (!id) {
+    // Roles without institution access (e.g. content_manager) skip the fetch
+    // instead of getting a 403 on every login.
+    const canViewInstitution = user?.permissions.some(
+      (p) => p === 'institutions.view_own' || p === 'institutions.view_all',
+    );
+    if (!id || !canViewInstitution) {
       setInstitutionName(undefined);
       setActiveInstId(undefined);
       setActiveInstName(undefined);
@@ -98,7 +103,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setInstitutionName(undefined);
         setActiveInstName(undefined);
       });
-  }, [user?.institutionId]);
+  }, [user?.institutionId, user?.permissions]);
 
   const permissions     = user?.permissions ?? [];
   const isAuthenticated = !!user;

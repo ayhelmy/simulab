@@ -32,6 +32,8 @@ interface NavItem {
   anyPermission?: string[];
   /** Hide this item when the signed-in user has any of these roles. */
   excludeRoles?: string[];
+  /** Show this item only to users holding one of these roles. */
+  onlyRoles?: string[];
 }
 
 // -- Nav sections — permission codes use dot-notation (RBAC v2 §12) ------------
@@ -84,7 +86,13 @@ const MANAGEMENT_NAV: NavItem[] = [
 const PLATFORM_NAV: NavItem[] = [
   {
     key: '/simulation-catalogs', label: 'Sim Catalogs', icon: <AppstoreAddOutlined />,
-    anyPermission: ['simulation_catalogs.manage_global', 'simulation_catalogs.view_assigned'],
+    anyPermission: ['simulation_catalogs.manage_global', 'simulation_catalogs.view_assigned', 'simulation_catalogs.view_assignments'],
+  },
+  {
+    // Audit Logs is hidden for other roles for now; platform_viewer monitors with it.
+    key: '/audit-logs', label: 'Audit Logs', icon: <AuditOutlined />,
+    anyPermission: ['platform.audit.view'],
+    onlyRoles: ['platform_viewer'],
   },
   {
     key: '/roles', label: 'Roles', icon: <SafetyCertificateOutlined />,
@@ -187,6 +195,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   function isVisible(item: NavItem): boolean {
     if (item.excludeRoles?.some((r) => hasRole(r))) return false;
+    if (item.onlyRoles && !item.onlyRoles.some((r) => hasRole(r))) return false;
     if (!item.anyPermission) return true;
     return hasAnyPermission(...item.anyPermission);
   }

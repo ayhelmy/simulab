@@ -35,6 +35,7 @@ export const ROLES = {
   SUPER_ADMIN:       'super_admin',
   INSTITUTION_ADMIN: 'institution_admin',
   CONTENT_MANAGER:   'content_manager',
+  PLATFORM_VIEWER:   'platform_viewer',
   DEPT_MANAGER:      'dept_manager',
   INSTRUCTOR:        'instructor',
   TEACHING_ASSISTANT:'teaching_assistant',
@@ -52,7 +53,7 @@ export const ASSIGNABLE_ROLES = [
 ] as const;
 
 /** Roles only super_admin can assign. */
-export const SUPER_ONLY_ROLES = [ROLES.SUPER_ADMIN, ROLES.INSTITUTION_ADMIN, ROLES.CONTENT_MANAGER] as const;
+export const SUPER_ONLY_ROLES = [ROLES.SUPER_ADMIN, ROLES.INSTITUTION_ADMIN, ROLES.CONTENT_MANAGER, ROLES.PLATFORM_VIEWER] as const;
 
 export const PERMISSIONS = {
   // Platform

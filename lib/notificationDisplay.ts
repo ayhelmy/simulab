@@ -33,7 +33,7 @@ export const TONE_STYLE: Record<NotificationTone, { fg: string; bg: string }> = 
 };
 
 const ROLE_RANK: Record<UserRole, number> = {
-  super_admin: 0, content_manager: 0.5, institution_admin: 1, dept_manager: 2,
+  super_admin: 0, platform_viewer: 0.4, content_manager: 0.5, institution_admin: 1, dept_manager: 2,
   instructor: 3, teaching_assistant: 4, student: 5, guest: 6,
 };
 
@@ -41,7 +41,7 @@ const ROLE_RANK: Record<UserRole, number> = {
 export function audienceFor(user: User | null): NotificationAudience {
   if (!user?.roles.length) return 'student';
   const top = user.roles.reduce((best, r) => (ROLE_RANK[r.name] < ROLE_RANK[best.name] ? r : best), user.roles[0]).name;
-  if (top === 'super_admin' || top === 'content_manager') return 'super_admin';
+  if (top === 'super_admin' || top === 'content_manager' || top === 'platform_viewer') return 'super_admin';
   if (top === 'institution_admin' || top === 'dept_manager') return 'institution_admin';
   if (top === 'instructor' || top === 'teaching_assistant') return 'instructor';
   return 'student';

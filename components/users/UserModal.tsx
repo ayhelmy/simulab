@@ -17,6 +17,7 @@ const SUPER_ADMIN_ROLES = [
   { value: 'super_admin',       label: 'Super Admin' },
   { value: 'institution_admin', label: 'Institution Admin' },
   { value: 'content_manager',   label: 'Content Manager' },
+  { value: 'platform_viewer',   label: 'Platform Viewer' },
   { value: 'guest',             label: 'Guest' },
 ];
 
@@ -57,7 +58,7 @@ export default function UserModal({ user, onClose, onSuccess }: Props) {
   const [apiError, setApiError]   = useState<string | null>(null);
   const [saving, setSaving]       = useState(false);
   // Set after creating a content_manager: shows the login credentials once.
-  const [createdCreds, setCreatedCreds] = useState<{ email: string; password: string } | null>(null);
+  const [createdCreds, setCreatedCreds] = useState<{ email: string; password: string; roleLabel: string } | null>(null);
   const [departments, setDepts]   = useState<Department[]>([]);
   const [acadYears, setAcadYears] = useState<AcademicYear[]>([]);
   const [terms, setTerms]         = useState<SemesterTerm[]>([]);
@@ -164,10 +165,14 @@ export default function UserModal({ user, onClose, onSuccess }: Props) {
           role:      values.role || undefined,
         });
 
-        // content_manager is created active with a default password — show
+        // content_manager / platform_viewer are created active with a default password — show
         // the credentials instead of closing, so the super admin can share them.
         if (created.defaultPassword) {
-          setCreatedCreds({ email: created.email, password: created.defaultPassword });
+          setCreatedCreds({
+            email: created.email,
+            password: created.defaultPassword,
+            roleLabel: roleOptions.find((o) => o.value === values.role)?.label ?? 'User',
+          });
           return;
         }
 
@@ -198,7 +203,7 @@ export default function UserModal({ user, onClose, onSuccess }: Props) {
     return (
       <Modal
         open
-        title="Content Manager created"
+        title={`${createdCreds.roleLabel} created`}
         onCancel={onSuccess}
         onOk={onSuccess}
         okText="Done"
@@ -293,6 +298,15 @@ export default function UserModal({ user, onClose, onSuccess }: Props) {
               options={roleOptions}
             />
           </Form.Item>
+        )}
+
+        {!isEdit && watchedRole === 'platform_viewer' && (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 16 }}
+            message="Platform Viewers can see and monitor institutions, users, simulations, catalogs, statistics and audit logs across the whole platform, read-only (no changes, no launching). The account is created active with the default password and can log in immediately."
+          />
         )}
 
         {!isEdit && watchedRole === 'content_manager' && (

@@ -146,11 +146,13 @@ const VISIBILITY_META: Record<Simulation['visibility'], { label: string; tone: C
   private: { label: 'Private', tone: 'neutral' },
 };
 
-function AdminSimCard({ sim, catalogName, onDelete }: {
+function AdminSimCard({ sim, catalogName, onDelete, readOnly = false }: {
   sim: Simulation;
   catalogName?: string | null;
   /** Shown only when the viewer can manage simulations globally (super_admin). */
   onDelete?: (sim: Simulation) => void;
+  /** platform_viewer: details and activity only — no preview, assign or access changes. */
+  readOnly?: boolean;
 }) {
   const router = useRouter();
   const detailHref = `/simulations/${sim.id}`;
@@ -194,12 +196,14 @@ function AdminSimCard({ sim, catalogName, onDelete }: {
 
         <div className={ls.spacer} />
         <div className={`${ls.cardFooter} ${adm.simActions}`} onClick={stop}>
-          <Link href={`/simulations/${sim.id}/play`}>
-            <Button icon={<EyeOutlined />} disabled={sim.status !== 'active'}>Preview</Button>
-          </Link>
+          {!readOnly && (
+            <Link href={`/simulations/${sim.id}/play`}>
+              <Button icon={<EyeOutlined />} disabled={sim.status !== 'active'}>Preview</Button>
+            </Link>
+          )}
           <Link href={detailHref}><Button size="small" icon={<FileTextOutlined />}>Details</Button></Link>
-          <Link href="/simulation-catalogs"><Button size="small" icon={<AppstoreAddOutlined />}>Assign Catalog</Button></Link>
-          <Link href={`${detailHref}#access`}><Button size="small" icon={<SafetyOutlined />}>Manage Access</Button></Link>
+          {!readOnly && <Link href="/simulation-catalogs"><Button size="small" icon={<AppstoreAddOutlined />}>Assign Catalog</Button></Link>}
+          {!readOnly && <Link href={`${detailHref}#access`}><Button size="small" icon={<SafetyOutlined />}>Manage Access</Button></Link>}
           <Link href="/audit-logs"><Button size="small" icon={<AuditOutlined />}>Activity</Button></Link>
           {onDelete && (
             <Button size="small" danger icon={<DeleteOutlined />} style={{ gridColumn: '1 / -1' }} onClick={() => onDelete(sim)}>
@@ -242,6 +246,8 @@ export default function SimulationsPage() {
 
   const canManageGlobal  = hasPermission('simulation_catalogs.manage_global');
   const isSuperAdmin     = hasRole('super_admin');
+  // Read-only platform monitor: platform-wide list, no preview / manage actions.
+  const isViewer         = hasRole('platform_viewer');
   const isInstitutionAdmin = hasRole('institution_admin');
   const isInstructor     = hasRole('instructor');
   const isStudent        = hasRole('student');
@@ -250,7 +256,7 @@ export default function SimulationsPage() {
   // Everyone with an institution (admin, instructor, student, TA) sees institution catalog
   const isInstitutionUser = isInstitutionAdmin || isInstructor || isStudent || isTA;
   // Platform operations view (Super Admin): management cards and filters.
-  const adminView = !isInstitutionUser && (canManageGlobal || isSuperAdmin);
+  const adminView = !isInstitutionUser && (canManageGlobal || isSuperAdmin || isViewer);
 
   // -- Filter state ------------------------------------------------------------
   const [search,     setSearch]     = useState('');
@@ -310,7 +316,7 @@ export default function SimulationsPage() {
           q.catalog_id      = catalogId;
           q.include_subtree = subtree ? 'true' : 'false';
         }
-      } else if (!canManageGlobal && !isSuperAdmin) {
+      } else if (!canManageGlobal && !isSuperAdmin && !isViewer) {
         // Non-institution users with no management role: demo only
         q.scope = 'demo';
       } else {
@@ -329,7 +335,7 @@ export default function SimulationsPage() {
     } finally {
       setLoading(false);
     }
-  }, [allowed, page, search, difficulty, catalogId, subtree, isInstitutionUser, canManageGlobal, isSuperAdmin, visibility, simStatus]);
+  }, [allowed, page, search, difficulty, catalogId, subtree, isInstitutionUser, canManageGlobal, isSuperAdmin, isViewer, visibility, simStatus]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -492,6 +498,7 @@ export default function SimulationsPage() {
                       sim={sim}
                       catalogName={(sim as Partial<SimulationDetail>).discipline}
                       onDelete={canManageGlobal ? setDeleteTarget : undefined}
+                      readOnly={isViewer && !canManageGlobal}
                     />
                   </Col>
                 ))}

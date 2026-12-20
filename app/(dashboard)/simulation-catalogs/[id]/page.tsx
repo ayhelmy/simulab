@@ -1182,6 +1182,8 @@ export default function CatalogDetailPage({ params }: Props) {
   const canManage = hasPermission('simulation_catalogs.manage_global');
   // Institution assignment is super_admin-only (content_manager can't assign).
   const canAssignInstitutions = canManage && hasRole('super_admin');
+  // platform_viewer: read-only view of the assignments.
+  const canViewInstitutions = canAssignInstitutions || hasRole('platform_viewer');
 
   const [catalog,          setCatalog]          = useState<SimulationCatalogDetail | null>(null);
   const [institutions,     setInstitutions]     = useState<AssignedInstitution[]>([]);
@@ -1202,7 +1204,7 @@ export default function CatalogDetailPage({ params }: Props) {
     try {
       const [cat, insts] = await Promise.all([
         getCatalog(id),
-        canAssignInstitutions ? listCatalogInstitutions(id) : Promise.resolve([]),
+        canViewInstitutions ? listCatalogInstitutions(id) : Promise.resolve([]),
       ]);
       setCatalog(cat);
       setInstitutions(insts);
@@ -1216,7 +1218,7 @@ export default function CatalogDetailPage({ params }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [id, canAssignInstitutions]);
+  }, [id, canViewInstitutions]);
 
   useEffect(() => { if (allowed) load(); }, [allowed, load]);
 
@@ -1376,7 +1378,9 @@ export default function CatalogDetailPage({ params }: Props) {
       key: 'unassign',
       width: 100,
       render: (_: unknown, inst: AssignedInstitution) => (
-        inst.isDirect ? (
+        inst.isDirect && !canAssignInstitutions ? (
+          <Tag color="blue" style={{ fontSize: 11 }}>Direct</Tag>
+        ) : inst.isDirect ? (
           <Button
             size="small"
             danger
@@ -1436,20 +1440,22 @@ export default function CatalogDetailPage({ params }: Props) {
         </div>
       ),
     },
-    ...(canAssignInstitutions ? [{
+    ...(canViewInstitutions ? [{
       key: 'institutions',
       label: `Institutions (${institutions.length})`,
       children: (
         <div>
-          <div style={{ marginBottom: 12 }}>
-            <Button
-              type="primary"
-              icon={<BankOutlined />}
-              onClick={() => setShowAssignOrg(true)}
-            >
-              Assign to Institution
-            </Button>
-          </div>
+          {canAssignInstitutions && (
+            <div style={{ marginBottom: 12 }}>
+              <Button
+                type="primary"
+                icon={<BankOutlined />}
+                onClick={() => setShowAssignOrg(true)}
+              >
+                Assign to Institution
+              </Button>
+            </div>
+          )}
           {institutions.length === 0 ? (
             <Alert
               type="info"

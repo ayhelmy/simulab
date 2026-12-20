@@ -192,7 +192,7 @@ function formatBytes(bytes: number | null | undefined): string {
   return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${mb.toFixed(1)} MB`;
 }
 
-function AdminSimulationDetail({ sim, passPercent }: { sim: SimulationDetail; passPercent: number }) {
+function AdminSimulationDetail({ sim, passPercent, readOnly = false }: { sim: SimulationDetail; passPercent: number; readOnly?: boolean }) {
   const router = useRouter();
   const isWebGL = sim.launchType === 'webgl' || sim.type === 'webgl';
   const access = AVAILABILITY[sim.visibility] ?? { label: sim.visibility, tone: 'neutral' as ChipTone, text: '' };
@@ -220,13 +220,17 @@ function AdminSimulationDetail({ sim, passPercent }: { sim: SimulationDetail; pa
         }
         actions={
           <>
-            <Link href={`/simulations/${sim.id}/play`}>
-              <Button type="primary" icon={<EyeOutlined />} disabled={sim.status !== 'active'}>Preview Simulation</Button>
-            </Link>
-            <Button icon={<SafetyOutlined />} onClick={() => document.getElementById('access')?.scrollIntoView({ behavior: 'smooth' })}>
-              Manage Access
-            </Button>
-            <Link href="/simulation-catalogs"><Button icon={<AppstoreOutlined />}>Assign to Catalog</Button></Link>
+            {!readOnly && (
+              <>
+                <Link href={`/simulations/${sim.id}/play`}>
+                  <Button type="primary" icon={<EyeOutlined />} disabled={sim.status !== 'active'}>Preview Simulation</Button>
+                </Link>
+                <Button icon={<SafetyOutlined />} onClick={() => document.getElementById('access')?.scrollIntoView({ behavior: 'smooth' })}>
+                  Manage Access
+                </Button>
+                <Link href="/simulation-catalogs"><Button icon={<AppstoreOutlined />}>Assign to Catalog</Button></Link>
+              </>
+            )}
             <Link href="/audit-logs"><Button icon={<BarChartOutlined />}>View Activity</Button></Link>
           </>
         }
@@ -331,7 +335,7 @@ function AdminSimulationDetail({ sim, passPercent }: { sim: SimulationDetail; pa
                 compact
                 title="Not in a catalog"
                 text="Add this simulation to a catalog so institutions assigned to that catalog can use it."
-                actions={<Link href="/simulation-catalogs"><Button size="small">Assign to Catalog</Button></Link>}
+                actions={!readOnly && <Link href="/simulation-catalogs"><Button size="small">Assign to Catalog</Button></Link>}
               />
             )}
           </AdminCard>
@@ -343,7 +347,7 @@ function AdminSimulationDetail({ sim, passPercent }: { sim: SimulationDetail; pa
               <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: '#6B7280' }}>
                 Institution access follows catalog assignment: assign or revoke the catalog for an institution in Sim Catalogs.
               </p>
-              <Link href="/simulation-catalogs"><Button block icon={<SafetyOutlined />}>Manage Access in Sim Catalogs</Button></Link>
+              {!readOnly && <Link href="/simulation-catalogs"><Button block icon={<SafetyOutlined />}>Manage Access in Sim Catalogs</Button></Link>}
             </div>
           </AdminCard>
         </Col>
@@ -427,6 +431,11 @@ export default function SimulationDetailPage({ params }: Props) {
   // Platform admin (manages the global catalog, not enrolled in a course context).
   if (canManage && !isInstructor && !isStudentTA) {
     return <AdminSimulationDetail sim={sim} passPercent={passPercent} />;
+  }
+
+  // Platform viewer: same overview, read-only (no preview / launch / access changes).
+  if (hasRole('platform_viewer')) {
+    return <AdminSimulationDetail sim={sim} passPercent={passPercent} readOnly />;
   }
 
   // Institution admin: reviews what the institution can use.
