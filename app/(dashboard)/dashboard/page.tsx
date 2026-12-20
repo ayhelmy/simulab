@@ -36,8 +36,14 @@ export default function DashboardRedirectPage() {
 
   useEffect(() => {
     if (loading) return;
-    if (!user || !user.roles.length) {
+    if (!user) {
       router.replace('/login');
+      return;
+    }
+    // Signed in but no (known) role: /login would bounce straight back here
+    // and loop forever, so show the unauthorized page instead.
+    if (!user.roles.length) {
+      router.replace('/unauthorized');
       return;
     }
     const highestRole = user.roles.reduce((best, r) => (
@@ -48,7 +54,7 @@ export default function DashboardRedirectPage() {
       router.replace('/login');
       return;
     }
-    router.replace(ROLE_ROUTE[highestRole]);
+    router.replace(ROLE_ROUTE[highestRole] ?? '/unauthorized');
   }, [user, loading, router]);
 
   return <DashboardSkeleton />;
