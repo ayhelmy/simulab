@@ -9,13 +9,14 @@ import { listSemesterTerms } from '@/lib/semester-terms';
 import { createAcademicAssignment } from '@/lib/user-academic-assignments';
 import type { User, AcademicYear, SemesterTerm } from '@/types';
 import type { Department } from '@/lib/departments';
-import { Modal, Form, Input, Select, Alert, Typography, Row, Col, Divider } from 'antd';
+import { Modal, Form, Input, Select, Alert, Typography, Row, Col, Divider, Descriptions } from 'antd';
 
 const { Text } = Typography;
 
 const SUPER_ADMIN_ROLES = [
   { value: 'super_admin',       label: 'Super Admin' },
   { value: 'institution_admin', label: 'Institution Admin' },
+  { value: 'content_manager',   label: 'Content Manager' },
   { value: 'guest',             label: 'Guest' },
 ];
 
@@ -55,6 +56,8 @@ export default function UserModal({ user, onClose, onSuccess }: Props) {
 
   const [apiError, setApiError]   = useState<string | null>(null);
   const [saving, setSaving]       = useState(false);
+  // Set after creating a content_manager: shows the login credentials once.
+  const [createdCreds, setCreatedCreds] = useState<{ email: string; password: string } | null>(null);
   const [departments, setDepts]   = useState<Department[]>([]);
   const [acadYears, setAcadYears] = useState<AcademicYear[]>([]);
   const [terms, setTerms]         = useState<SemesterTerm[]>([]);
@@ -161,6 +164,13 @@ export default function UserModal({ user, onClose, onSuccess }: Props) {
           role:      values.role || undefined,
         });
 
+        // content_manager is created active with a default password — show
+        // the credentials instead of closing, so the super admin can share them.
+        if (created.defaultPassword) {
+          setCreatedCreds({ email: created.email, password: created.defaultPassword });
+          return;
+        }
+
         if (
           values.role === 'student' &&
           values.departmentId &&
@@ -182,6 +192,35 @@ export default function UserModal({ user, onClose, onSuccess }: Props) {
     } finally {
       setSaving(false);
     }
+  }
+
+  if (createdCreds) {
+    return (
+      <Modal
+        open
+        title="Content Manager created"
+        onCancel={onSuccess}
+        onOk={onSuccess}
+        okText="Done"
+        cancelButtonProps={{ style: { display: 'none' } }}
+        destroyOnHidden
+        width={520}
+      >
+        <Alert
+          type="success"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message="The account is active and can sign in now — no email verification needed."
+        />
+        <Descriptions column={1} bordered size="small">
+          <Descriptions.Item label="Email"><Text copyable>{createdCreds.email}</Text></Descriptions.Item>
+          <Descriptions.Item label="Password"><Text copyable code>{createdCreds.password}</Text></Descriptions.Item>
+        </Descriptions>
+        <Text type="secondary" style={{ display: 'block', fontSize: 12, marginTop: 12 }}>
+          Share these credentials with the user and ask them to change the password after first login.
+        </Text>
+      </Modal>
+    );
   }
 
   return (
@@ -254,6 +293,15 @@ export default function UserModal({ user, onClose, onSuccess }: Props) {
               options={roleOptions}
             />
           </Form.Item>
+        )}
+
+        {!isEdit && watchedRole === 'content_manager' && (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 16 }}
+            message="Content Managers can add, edit and delete simulations in the platform catalog (no institution assignment). The account is created active with the default password and can log in immediately."
+          />
         )}
 
         {isEdit && canAdmin && (

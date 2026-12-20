@@ -17,6 +17,7 @@ const { Title, Text } = Typography;
 const ROLE_LABEL: Record<UserRole, string> = {
   super_admin: 'Super Admin',
   institution_admin: 'Institution Admin',
+  content_manager: 'Content Manager',
   dept_manager: 'Department Manager',
   instructor: 'Instructor',
   teaching_assistant: 'Teaching Assistant',
@@ -27,6 +28,7 @@ const ROLE_LABEL: Record<UserRole, string> = {
 const ROLE_COLOR: Record<UserRole, string> = {
   super_admin: 'blue',
   institution_admin: 'purple',
+  content_manager: 'geekblue',
   dept_manager: 'blue',
   instructor: 'green',
   teaching_assistant: 'cyan',

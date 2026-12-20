@@ -17,6 +17,8 @@ import DashboardSkeleton from '@/components/dashboard/DashboardSkeleton';
 const ROLE_ROUTE: Record<Exclude<UserRole, 'guest'>, string> = {
   super_admin: '/dashboard/platform',
   institution_admin: '/dashboard/institution',
+  // No dedicated dashboard — content managers land on the catalog they manage.
+  content_manager: '/simulation-catalogs',
   dept_manager: '/dashboard/department',
   instructor: '/dashboard/instructor',
   teaching_assistant: '/dashboard/ta',
@@ -24,7 +26,7 @@ const ROLE_ROUTE: Record<Exclude<UserRole, 'guest'>, string> = {
 };
 
 const ROLE_RANK: Record<UserRole, number> = {
-  super_admin: 0, institution_admin: 1, dept_manager: 2,
+  super_admin: 0, content_manager: 0.5, institution_admin: 1, dept_manager: 2,
   instructor: 3, teaching_assistant: 4, student: 5, guest: 6,
 };
 

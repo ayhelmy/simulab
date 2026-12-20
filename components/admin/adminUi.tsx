@@ -27,6 +27,7 @@ export const ADMIN_PAGE_CLASS = `${ls.page} ${a.console}`;
 function useDefaultEyebrow(): string | null {
   const { hasRole } = useAuth();
   if (hasRole('super_admin')) return 'Platform Administration';
+  if (hasRole('content_manager')) return 'Simulation Content';
   if (hasRole('institution_admin')) return 'Institution Administration';
   return null;
 }

@@ -4,6 +4,16 @@ export function isSuperAdmin(user: User | null): boolean {
   return user?.roles.some((r) => r.name === 'super_admin') ?? false;
 }
 
+/** Platform-wide simulation catalog editor (create / edit / delete simulations). */
+export function isContentManager(user: User | null): boolean {
+  return user?.roles.some((r) => r.name === 'content_manager') ?? false;
+}
+
+/** super_admin or content_manager — can manage the global simulation catalog. */
+export function canManageSimulationCatalog(user: User | null): boolean {
+  return user?.permissions.includes('simulation_catalogs.manage_global') ?? false;
+}
+
 export function isInstitutionAdmin(user: User | null): boolean {
   return user?.roles.some((r) => r.name === 'institution_admin') ?? false;
 }
@@ -38,7 +48,7 @@ export function canAccessDepartment(user: User | null, departmentId: string): bo
 export function canAssignRole(actor: User | null, targetRole: UserRole): boolean {
   if (!actor) return false;
   if (isSuperAdmin(actor)) return true;
-  const superOnlyRoles: UserRole[] = ['super_admin', 'institution_admin'];
+  const superOnlyRoles: UserRole[] = ['super_admin', 'institution_admin', 'content_manager'];
   if (superOnlyRoles.includes(targetRole)) return false;
   return actor.permissions.includes('users.assign_roles');
 }

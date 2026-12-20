@@ -15,6 +15,7 @@ const ASSIGNABLE_ROLES = [
   { value: 'simulation_developer',  label: 'Simulation Developer' },
   { value: 'dept_manager',          label: 'Department Manager' },
   { value: 'institution_admin',     label: 'Institution Admin' },
+  { value: 'content_manager',       label: 'Content Manager' },
 ];
 
 interface Props {

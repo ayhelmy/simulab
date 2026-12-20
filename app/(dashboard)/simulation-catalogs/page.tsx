@@ -729,6 +729,7 @@ function CatalogDetailPanel({
   catalog,
   institutions,
   canManage,
+  canAssignInstitutions,
   onEditSuccess,
   onReloadDetail,
   onAddSubCatalog,
@@ -739,6 +740,7 @@ function CatalogDetailPanel({
   catalog: SimulationCatalogDetail;
   institutions: AssignedInstitution[];
   canManage: boolean;
+  canAssignInstitutions: boolean;
   onEditSuccess: (c: SimulationCatalog) => void;
   onReloadDetail: () => void;
   onAddSubCatalog: () => void;
@@ -925,7 +927,7 @@ function CatalogDetailPanel({
         </div>
       ),
     },
-    ...(canManage ? [{
+    ...(canAssignInstitutions ? [{
       key: 'institutions',
       label: `Assigned Institutions (${institutions.length})`,
       children: (
@@ -979,14 +981,16 @@ function CatalogDetailPanel({
 
           <div className={a.tiles} style={{ marginTop: 14 }}>
             <StatTile label="Simulations" value={catalog.items.length} tone="info" icon={<ExperimentOutlined />} />
-            {canManage && <StatTile label="Assigned institutions" value={institutions.length} icon={<BankOutlined />} />}
-            {canManage && <StatTile label="Direct assignments" value={directCount} />}
+            {canAssignInstitutions && <StatTile label="Assigned institutions" value={institutions.length} icon={<BankOutlined />} />}
+            {canAssignInstitutions && <StatTile label="Direct assignments" value={directCount} />}
           </div>
 
           {canManage && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
               <Button icon={<EditOutlined />} onClick={() => setShowEdit(true)}>Edit Catalog</Button>
-              <Button icon={<BankOutlined />} onClick={() => { setTab('institutions'); setShowAssign(true); }}>Assign to Institution</Button>
+              {canAssignInstitutions && (
+                <Button icon={<BankOutlined />} onClick={() => { setTab('institutions'); setShowAssign(true); }}>Assign to Institution</Button>
+              )}
               <Button icon={<UploadOutlined />} onClick={() => { setTab('simulations'); setShowWebGLUpload(true); }}>Add Simulation</Button>
               <Button icon={<FolderAddOutlined />} onClick={onAddSubCatalog}>Add Sub-Catalog</Button>
               <Button icon={<ScissorOutlined />} onClick={onMove}>Move</Button>
@@ -1073,10 +1077,13 @@ export default function SimulationCatalogsPage() {
     'simulation_catalogs.view_assigned',
     'simulations.view_catalog',
   );
-  const { hasPermission } = useAuth();
+  const { hasPermission, hasRole } = useAuth();
   const { message } = App.useApp();
 
   const canManage = hasPermission('simulation_catalogs.manage_global');
+  // Institution assignment is super_admin-only — content_manager can edit the
+  // catalog but must not assign it to institutions.
+  const canAssignInstitutions = canManage && hasRole('super_admin');
 
   // Tree state
   const [tree, setTree] = useState<SimulationCatalog[]>([]);
@@ -1119,7 +1126,7 @@ export default function SimulationCatalogsPage() {
     try {
       const [cat, insts] = await Promise.all([
         getCatalog(id),
-        canManage ? listCatalogInstitutions(id) : Promise.resolve([]),
+        canAssignInstitutions ? listCatalogInstitutions(id) : Promise.resolve([]),
       ]);
       setDetail(cat);
       setInstitutions(insts);
@@ -1129,7 +1136,7 @@ export default function SimulationCatalogsPage() {
     } finally {
       setDetailLoading(false);
     }
-  }, [canManage]);
+  }, [canAssignInstitutions]);
 
   function handleSelect(keys: React.Key[]) {
     if (!keys.length) return;
@@ -1231,6 +1238,7 @@ export default function SimulationCatalogsPage() {
               catalog={selectedCatalog}
               institutions={institutions}
               canManage={canManage}
+              canAssignInstitutions={canAssignInstitutions}
               onEditSuccess={(updated) => {
                 setDetail((prev) => prev ? { ...prev, ...updated } : prev);
                 loadTree();

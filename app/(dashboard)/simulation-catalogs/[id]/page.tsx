@@ -1175,11 +1175,13 @@ export default function CatalogDetailPage({ params }: Props) {
     'simulation_catalogs.view_assigned',
     'simulations.view_catalog',
   );
-  const { hasPermission } = useAuth();
+  const { hasPermission, hasRole } = useAuth();
   const router = useRouter();
   const { message } = App.useApp();
 
   const canManage = hasPermission('simulation_catalogs.manage_global');
+  // Institution assignment is super_admin-only (content_manager can't assign).
+  const canAssignInstitutions = canManage && hasRole('super_admin');
 
   const [catalog,          setCatalog]          = useState<SimulationCatalogDetail | null>(null);
   const [institutions,     setInstitutions]     = useState<AssignedInstitution[]>([]);
@@ -1200,7 +1202,7 @@ export default function CatalogDetailPage({ params }: Props) {
     try {
       const [cat, insts] = await Promise.all([
         getCatalog(id),
-        canManage ? listCatalogInstitutions(id) : Promise.resolve([]),
+        canAssignInstitutions ? listCatalogInstitutions(id) : Promise.resolve([]),
       ]);
       setCatalog(cat);
       setInstitutions(insts);
@@ -1214,7 +1216,7 @@ export default function CatalogDetailPage({ params }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [id, canManage]);
+  }, [id, canAssignInstitutions]);
 
   useEffect(() => { if (allowed) load(); }, [allowed, load]);
 
@@ -1434,7 +1436,7 @@ export default function CatalogDetailPage({ params }: Props) {
         </div>
       ),
     },
-    ...(canManage ? [{
+    ...(canAssignInstitutions ? [{
       key: 'institutions',
       label: `Institutions (${institutions.length})`,
       children: (
