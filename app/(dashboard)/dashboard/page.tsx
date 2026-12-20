@@ -17,8 +17,7 @@ import DashboardSkeleton from '@/components/dashboard/DashboardSkeleton';
 const ROLE_ROUTE: Record<Exclude<UserRole, 'guest'>, string> = {
   super_admin: '/dashboard/platform',
   institution_admin: '/dashboard/institution',
-  // No dedicated dashboard — content managers land on the catalog they manage.
-  content_manager: '/simulation-catalogs',
+  content_manager: '/dashboard/content',
   dept_manager: '/dashboard/department',
   instructor: '/dashboard/instructor',
   teaching_assistant: '/dashboard/ta',

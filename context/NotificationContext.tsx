@@ -28,7 +28,9 @@ interface NotificationState {
 const NotificationContext = createContext<NotificationState | null>(null);
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated: signedIn, hasPermission } = useAuth();
+  // Roles without notifications (e.g. content_manager) never fetch or poll.
+  const isAuthenticated = signedIn && hasPermission('notifications.view');
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);

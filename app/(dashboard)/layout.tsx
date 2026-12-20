@@ -356,7 +356,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           )}
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <NotificationBell />
+            {hasAnyPermission('notifications.view') && <NotificationBell />}
             <UserMenu />
           </div>
         </Header>

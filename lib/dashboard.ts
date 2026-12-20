@@ -52,3 +52,74 @@ export async function getStudentDashboard(): Promise<StudentDashboard> {
   const res = await api.get<StudentDashboard>('/dashboard/student');
   return res.data;
 }
+
+// ── Content manager — GET /dashboard/content ─────────────────────────────────
+
+export interface ContentKpis {
+  totalSimulations: number;
+  activeSimulations: number;
+  draftSimulations: number;
+  totalCatalogs: number;
+  rootCatalogs: number;
+  emptyCatalogs: number;
+  webglBuildsReady: number;
+  webglBuildsFailed: number;
+  webglBuildsProcessing: number;
+  uncatalogedSimulations: number;
+  simulationsWithoutThumbnail: number;
+  featuredSimulations: number;
+  simulationsAddedLast30Days: number;
+}
+
+export interface ContentSimulationRow {
+  id: string;
+  title: string;
+  status: 'draft' | 'active' | 'deprecated';
+  visibility: 'private' | 'institution' | 'demo_public' | 'demo_and_institution';
+  launchType: string | null;
+  buildStatus: 'ready' | 'failed' | 'processing' | null;
+  thumbnailUrl: string | null;
+  isFeatured: boolean;
+  catalogId: string | null;
+  catalogName: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ContentSections {
+  simulations: {
+    total: number;
+    byStatus: { active: number; draft: number; deprecated: number };
+    byVisibility: { private: number; institution: number; demo_public: number; demo_and_institution: number };
+    webgl: { total: number; ready: number; failed: number; processing: number };
+    featured: number;
+    withoutThumbnail: number;
+    uncataloged: number;
+    addedLast30Days: number;
+  };
+  catalogs: {
+    total: number;
+    roots: number;
+    byStatus: { active: number; draft: number; archived: number };
+    empty: number;
+    maxLevels: number;
+  };
+  rootCatalogs: {
+    id: string;
+    name: string;
+    status: string;
+    visibility: string;
+    subCatalogs: number;
+    simulations: number;
+    updatedAt: string;
+  }[];
+  recentSimulations: ContentSimulationRow[];
+  needsAttention: (ContentSimulationRow & { issue: 'build_failed' | 'uncataloged' | 'no_thumbnail' })[];
+}
+
+export type ContentDashboard = DashboardEnvelope<ContentKpis, ContentSections>;
+
+export async function getContentDashboard(): Promise<ContentDashboard> {
+  const res = await api.get<ContentDashboard>('/dashboard/content');
+  return res.data;
+}
