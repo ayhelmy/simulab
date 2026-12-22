@@ -48,7 +48,11 @@ export interface User {
     semesterTermId: string;
     semesterTermName?: string;
   } | null;
-  /** Returned only when a super_admin creates a content_manager / platform_viewer. */
+  /** True until the user replaces a default / admin-set password (first login). */
+  mustChangePassword?: boolean;
+  /** Returned when a user is created: the institution it was assigned to. */
+  institutionName?: string;
+  /** Returned only when a super_admin creates a user (default password, shown once). */
   defaultPassword?: string;
 }
 

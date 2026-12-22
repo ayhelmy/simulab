@@ -87,7 +87,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const canViewInstitution = user?.permissions.some(
       (p) => p === 'institutions.view_own' || p === 'institutions.view_all',
     );
-    if (!id || !canViewInstitution) {
+    // Pending forced password change: the API rejects everything else.
+    if (!id || !canViewInstitution || user?.mustChangePassword) {
       setInstitutionName(undefined);
       setActiveInstId(undefined);
       setActiveInstName(undefined);
@@ -103,7 +104,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setInstitutionName(undefined);
         setActiveInstName(undefined);
       });
-  }, [user?.institutionId, user?.permissions]);
+  }, [user?.institutionId, user?.permissions, user?.mustChangePassword]);
 
   const permissions     = user?.permissions ?? [];
   const isAuthenticated = !!user;

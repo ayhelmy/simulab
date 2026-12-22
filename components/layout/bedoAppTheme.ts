@@ -146,7 +146,12 @@ export const BEDO_APP_THEME: ThemeConfig = {
 
 /**
  * Roles that get the BEDO app skin: the instructor / TA / student interface,
- * the Institution Admin workspace and the Super Admin platform console.
+ * the Institution Admin workspace and the Super Admin platform console —
+ * including the platform-level Content Manager and Platform Viewer, who use the
+ * same console pages (filter bars, cards and tables depend on this skin).
  * Department managers keep the previous shell look for now.
  */
-export const BEDO_SKIN_ROLES = ['instructor', 'teaching_assistant', 'student', 'institution_admin', 'super_admin'] as const;
+export const BEDO_SKIN_ROLES = [
+  'instructor', 'teaching_assistant', 'student', 'institution_admin', 'super_admin',
+  'content_manager', 'platform_viewer',
+] as const;

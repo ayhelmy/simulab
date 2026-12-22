@@ -24,6 +24,7 @@ const PROTECTED_PREFIXES = [
   '/settings',
   '/audit-logs',
   '/profile',
+  '/change-password',
 ];
 
 function isProtected(pathname: string): boolean {

@@ -184,6 +184,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     router.replace(`/login?next=${encodeURIComponent(pathname)}`);
   }, [user, loading, router, pathname]);
 
+  // First login with a default / admin-set password: nothing else until it's changed.
+  const mustChangePassword = !!user?.mustChangePassword;
+  useEffect(() => {
+    if (mustChangePassword) router.replace('/change-password');
+  }, [mustChangePassword, router]);
+
   if (loading) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -191,7 +197,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </div>
     );
   }
-  if (!user) return null;
+  if (!user || mustChangePassword) return null;
 
   function isVisible(item: NavItem): boolean {
     if (item.excludeRoles?.some((r) => hasRole(r))) return false;

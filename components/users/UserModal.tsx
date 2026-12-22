@@ -58,7 +58,9 @@ export default function UserModal({ user, onClose, onSuccess }: Props) {
   const [apiError, setApiError]   = useState<string | null>(null);
   const [saving, setSaving]       = useState(false);
   // Set after creating a content_manager: shows the login credentials once.
-  const [createdCreds, setCreatedCreds] = useState<{ email: string; password: string; roleLabel: string } | null>(null);
+  const [createdCreds, setCreatedCreds] = useState<{
+    email: string; password: string; roleLabel: string; institutionName: string | null;
+  } | null>(null);
   const [departments, setDepts]   = useState<Department[]>([]);
   const [acadYears, setAcadYears] = useState<AcademicYear[]>([]);
   const [terms, setTerms]         = useState<SemesterTerm[]>([]);
@@ -165,13 +167,14 @@ export default function UserModal({ user, onClose, onSuccess }: Props) {
           role:      values.role || undefined,
         });
 
-        // content_manager / platform_viewer are created active with a default password — show
+        // Users created by a super admin are active with a default password — show
         // the credentials instead of closing, so the super admin can share them.
         if (created.defaultPassword) {
           setCreatedCreds({
             email: created.email,
             password: created.defaultPassword,
             roleLabel: roleOptions.find((o) => o.value === values.role)?.label ?? 'User',
+            institutionName: created.institutionName ?? null,
           });
           return;
         }
@@ -220,9 +223,12 @@ export default function UserModal({ user, onClose, onSuccess }: Props) {
         <Descriptions column={1} bordered size="small">
           <Descriptions.Item label="Email"><Text copyable>{createdCreds.email}</Text></Descriptions.Item>
           <Descriptions.Item label="Password"><Text copyable code>{createdCreds.password}</Text></Descriptions.Item>
+          {createdCreds.institutionName && (
+            <Descriptions.Item label="Institution">{createdCreds.institutionName}</Descriptions.Item>
+          )}
         </Descriptions>
         <Text type="secondary" style={{ display: 'block', fontSize: 12, marginTop: 12 }}>
-          Share these credentials with the user and ask them to change the password after first login.
+          Share these credentials with the user. They must set their own password the first time they sign in.
         </Text>
       </Modal>
     );
@@ -298,6 +304,15 @@ export default function UserModal({ user, onClose, onSuccess }: Props) {
               options={roleOptions}
             />
           </Form.Item>
+        )}
+
+        {!isEdit && hasRole('super_admin') && (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 16 }}
+            message="The user is assigned to the institution whose email domain matches this address, and is created active with the default password: no verification email, and they set their own password on first sign-in."
+          />
         )}
 
         {!isEdit && watchedRole === 'platform_viewer' && (
