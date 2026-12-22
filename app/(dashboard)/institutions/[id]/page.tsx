@@ -4,6 +4,7 @@ import { use, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { isStudentOnly } from '@/lib/permissions';
 import {
   Card, Tabs, Button, Form, Input, Select, InputNumber, Switch, Tag, Avatar,
   Typography, Table, Modal, Spin, Alert, Row, Col, Descriptions, Space,
@@ -840,6 +841,9 @@ export default function InstitutionDetailPage({ params }: { params: Promise<{ id
   const { id } = use(params);
   const router   = useRouter();
   const { user } = useAuth();
+  // Students hold view_own for branding only — they don't get the Institutions pages.
+  const studentOnly = isStudentOnly(user);
+  useEffect(() => { if (studentOnly) router.replace('/unauthorized'); }, [studentOnly, router]);
 
   const [inst,       setInst]       = useState<InstitutionDetail | null>(null);
   const [loading,    setLoading]    = useState(true);
@@ -862,8 +866,9 @@ export default function InstitutionDetailPage({ params }: { params: Promise<{ id
     finally { setLoading(false); }
   }, [id]);
 
-  useEffect(() => { loadInst(); }, [loadInst]);
+  useEffect(() => { if (!studentOnly) loadInst(); }, [loadInst, studentOnly]);
 
+  if (studentOnly) return null;
   if (loading) return <div style={{ display: 'flex', justifyContent: 'center', padding: 80 }}><Spin size="large" /></div>;
   if (error || !inst) return (
     <div>

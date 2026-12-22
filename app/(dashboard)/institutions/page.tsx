@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouteGuard } from '@/hooks/useRouteGuard';
+import { isStudentOnly } from '@/lib/permissions';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import {
@@ -140,9 +141,13 @@ function CreateModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: (
 // -- Main Page ----------------------------------------------------------------─
 
 export default function InstitutionsPage() {
-  const allowed = useRouteGuard('institutions.view_all', 'institutions.view_own');
+  const permitted = useRouteGuard('institutions.view_all', 'institutions.view_own');
   const { user, hasPermission } = useAuth();
   const router = useRouter();
+  // Students hold view_own for branding only — they don't get the Institutions pages.
+  const studentOnly = isStudentOnly(user);
+  useEffect(() => { if (studentOnly) router.replace('/unauthorized'); }, [studentOnly, router]);
+  const allowed = permitted && !studentOnly;
   const { message } = App.useApp();
 
   // institution_admin has view_own but not view_all — redirect to their institution directly

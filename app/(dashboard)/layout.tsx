@@ -17,6 +17,7 @@ import {
 } from '@ant-design/icons';
 import { useEffect } from 'react';
 import UserMenu from '@/components/auth/UserMenu';
+import { isStudentOnly } from '@/lib/permissions';
 import NotificationBell from '@/components/layout/NotificationBell';
 import { BEDO_APP_THEME, BEDO_SKIN_ROLES } from '@/components/layout/bedoAppTheme';
 import skin from '@/components/layout/BedoAppSkin.module.css';
@@ -34,6 +35,8 @@ interface NavItem {
   excludeRoles?: string[];
   /** Show this item only to users holding one of these roles. */
   onlyRoles?: string[];
+  /** Hide from users whose only role is student, whatever their permissions. */
+  hideForStudents?: boolean;
 }
 
 // -- Nav sections — permission codes use dot-notation (RBAC v2 §12) ------------
@@ -80,6 +83,7 @@ const MANAGEMENT_NAV: NavItem[] = [
   {
     key: '/institutions', label: 'Institutions', icon: <BankOutlined />,
     anyPermission: ['institutions.view_own', 'institutions.view_all'],
+    hideForStudents: true,
   },
 ];
 
@@ -202,6 +206,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   function isVisible(item: NavItem): boolean {
     if (item.excludeRoles?.some((r) => hasRole(r))) return false;
     if (item.onlyRoles && !item.onlyRoles.some((r) => hasRole(r))) return false;
+    if (item.hideForStudents && isStudentOnly(user)) return false;
     if (!item.anyPermission) return true;
     return hasAnyPermission(...item.anyPermission);
   }

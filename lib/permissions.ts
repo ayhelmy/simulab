@@ -19,6 +19,15 @@ export function isPlatformViewer(user: User | null): boolean {
   return user?.roles.some((r) => r.name === 'platform_viewer') ?? false;
 }
 
+/**
+ * A learner with no staff role. Students keep `institutions.view_own` (it loads
+ * their institution's name and branding) but must not open the Institutions pages.
+ */
+export function isStudentOnly(user: User | null): boolean {
+  if (!user) return false;
+  return user.roles.length > 0 && user.roles.every((r) => r.name === 'student');
+}
+
 export function isInstitutionAdmin(user: User | null): boolean {
   return user?.roles.some((r) => r.name === 'institution_admin') ?? false;
 }
