@@ -75,11 +75,15 @@ export default function UserModal({ user, onClose, onSuccess }: Props) {
   // In create mode: driven by the role selector; in edit mode: by the user's actual role
   const isStudentRole = isEdit ? !!editUserIsStudent : watchedRole === 'student';
 
+  // Departments come from the student's institution: when editing, the user's own
+  // (a super admin's institution is usually a different one); when creating, the actor's.
+  const deptInstitutionId = (isEdit ? user?.institutionId : undefined) ?? actor?.institutionId;
+
   // Load departments whenever student context is active
   useEffect(() => {
-    if (!isStudentRole || !actor?.institutionId) return;
-    listDepartments(actor.institutionId).then(setDepts).catch(() => setDepts([]));
-  }, [isStudentRole, actor?.institutionId]);
+    if (!isStudentRole || !deptInstitutionId) return;
+    listDepartments(deptInstitutionId).then(setDepts).catch(() => setDepts([]));
+  }, [isStudentRole, deptInstitutionId]);
 
   // Create mode only: reset academic fields when role changes away from student
   useEffect(() => {
